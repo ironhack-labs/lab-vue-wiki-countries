@@ -1,83 +1,31 @@
-<template>
-  <div className="app">
-    <header className="app-header">
-      <img :src="logo" className="app-logo" alt="logo" />
-      <p>
-        Edit <code>src/app.js</code> and save to reload.
-      </p>
-      <a
-        className="app-link"
-        href="https://reactjs.org"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Learn Vue
-      </a>
-    </header>
-  </div>
-</template>
+<script setup>
+import { ref, onMounted } from "vue";
+import NavBar from "./components/NavBar.vue";
 
-<script>
-  import logo from './logo.svg';
-  export default {
-    data: () => ({
-      logo
-    })
+const countries = ref([]);
+
+onMounted(async () => {
+  const apiUrl = "https://ih-countries-api." + "https://herokuapp.com";
+  try {
+    const response = await fetch(apiUrl);
+    if (!response.ok) throw new Error("API error");
+    const data = await response.json();
+    countries.value = data.sort((a, b) =>
+      a.name.common.localeCompare(b.name.common)
+    );
+  } catch (error) {
+    const localRes = await fetch("/countries.json");
+    const localData = await localRes.json();
+    countries.value = localData.sort((a, b) =>
+      a.name.common.localeCompare(b.name.common)
+    );
   }
+});
 </script>
 
-<style>
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
-}
-
-.app {
-  text-align: center;
-}
-
-.app-logo {
-  height: 40vmin;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .app-logo {
-    animation: app-logo-spin infinite 20s linear;
-  }
-}
-
-.app-header {
-  background-color: #282c34;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
-}
-
-.app-link {
-  color: #61dafb;
-}
-
-@keyframes app-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-</style>
+<template>
+  <div class="app">
+    <NavBar />
+    <router-view :countries="countries" />
+  </div>
+</template>
